@@ -11,15 +11,16 @@ grid has a height about every 550 m, in steps of 10 m, from 60° S to 84° N.
 | Address | Content |
 |---|---|
 | `https://cloudbasepredictor.github.io/terrain-grid/v1/index.json` | which cells have a file |
-| `https://cloudbasepredictor.github.io/terrain-grid/v1/<south>/<west>.json` | the heights of one cell, for example `v1/46/11.json` |
+| `https://cloudbasepredictor.github.io/terrain-grid/v1/<south>/<west>.json` | the heights of one cell, for example `v1/46/11.json` or `v1/-17/-180.json` |
 
-A cell covers one degree and is named after its south-west corner. Its file also holds a margin of 10 km, so a place
-needs only the file of its own cell. The whole version has 10,668 cell files with 407 MB. A file has about 15 kB on
-average as it is sent, compressed with gzip.
+A cell covers one degree and is named after its south-west corner. Its file also holds a margin of 10 km, with
+111.195 km per degree of latitude, so a place needs only the file of its own cell. The whole version has 10,668 cell
+files with 407 MB. A file has about 15 kB on average as it is sent, compressed with gzip.
 
 ### Find the file of a place
 
-1. Turn a longitude of 180 into -180. `south` is the latitude and `west` the longitude, both rounded down.
+1. Turn a longitude of 180 into -180. `south` is the latitude and `west` the longitude, both rounded down. Latitude 90
+   is not covered.
 2. Read the character `cells[(south + 90) * 360 + west + 180]` of `index.json`:
    - `#`: the cell has a file. If it cannot be loaded, that is an error, not flat land.
    - `.`: flat land or sea without a file. No point of the cell lies 500 m deep in a valley or 150 m high on a crest.
@@ -59,10 +60,15 @@ function decode({ rows, columns, stepM, heights }) {
 Height number `row * columns + column` lies at `south + row / rowsPerDegree`, `west + column / columnsPerDegree`.
 Interpolate between the four heights around a place.
 
+Read the points around a place from the file of the place, and do not wrap their longitudes: 10 km east of 179.95 is
+180.04 in the file `v1/-17/179.json`, not -179.96.
+
 ## Source and accuracy
 
 - The source is the public bucket `copernicus-dem-90m`. The builder reads the smallest image inside each file, with
   a pixel of about 370 m: 4 GB instead of 71 GB. Its pixels are exact means of the full image.
+- A row of the grid covers one and a half rows of that image, so the centre of its heights lies up to 31 m north or south
+  of the stated latitude, in turns. The accuracy below includes this.
 - A height is the mean of a block of about 550 m, not the height of a point. Narrow summits come out lower. The
   source is a surface model: it includes forests and buildings.
 - A cell without a source tile is sea, with height 0. This also affects 21 cells with tiny islands.
@@ -82,8 +88,9 @@ npm run build     # into build/v1/, some minutes; delete an earlier build/v1/ fi
 npm run check     # of build/v1/, seconds
 ```
 
-The check compares the index with the files, decodes every file, compares the margins with the neighbours and some
-known places with their heights, and keeps the number and the size of the files within the limits of GitHub Pages.
+The check compares the index with the one of the published version and with the files, decodes every file, compares
+the margins with the neighbours and some known places with their heights, and keeps the number and the size of the
+files within the limits of GitHub Pages.
 Margin heights beside cells without files, about one in seven, have nothing to be compared with.
 
 ## Release and deploy

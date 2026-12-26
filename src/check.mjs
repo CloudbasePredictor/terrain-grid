@@ -1,5 +1,6 @@
 // Checks a built site: node src/check.mjs <folder of the version>
 // Prints what it counted, and every kind of fault it found; ends with status 1 if there was one.
+import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -7,6 +8,8 @@ import {
 } from "./format.mjs";
 import { wrapLongitude } from "./tiles.mjs";
 
+/** The index of the published v1. Another one means that land is missing or that the source has changed. */
+const INDEX_SHA256 = "58e624a9d4048c8c46749a0b838a951b32e87be1f1a8a2fbadbd373e04330c55";
 /** GitHub Pages takes sites up to 1 GB; the rest of the site and a later version need room as well. */
 const MAX_BYTES = 500e6;
 /** A Pages deployment must end within 10 minutes; one with 13,016 files is known to take less than one. */
@@ -56,7 +59,10 @@ function percent(part, whole) {
 }
 
 function readIndex() {
-  const index = JSON.parse(readFileSync(join(folder, "index.json"), "utf8"));
+  const text = readFileSync(join(folder, "index.json"), "utf8");
+  const hash = createHash("sha256").update(text).digest("hex");
+  if (hash !== INDEX_SHA256) fault(`index: SHA-256 ${hash} is not the one of the published version`);
+  const index = JSON.parse(text);
   if (index.version !== VERSION) fault(`index: version ${index.version}`);
   if (index.cells.length !== 180 * 360) throw new Error(`index: ${index.cells.length} cells instead of ${180 * 360}`);
   for (let south = -90; south < 90; south++) {
