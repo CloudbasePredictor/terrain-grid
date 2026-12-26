@@ -1,0 +1,77 @@
+name: Build and release
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release, the same as the folder of the format version, for example v1
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    defaults:
+      run:
+        shell: bash
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Check the tag
+        run: |
+          folder=$(node --input-type=module -e 'import { FOLDER } from "./src/format.mjs"; console.log(FOLDER);')
+          if [ "$TAG" != "$folder" ]; then
+            echo "::error::The builder writes the format $folder, so the tag has to be $folder."
+            exit 1
+          fi
+      # Published data never changes under the same tag.
+      - name: Refuse an existing release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          releases=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1000 --json tagName --jq '.[].tagName')
+          tags=$(gh api --paginate "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$TAG" --jq '.[].ref | ltrimstr("refs/tags/")')
+          if printf '%s\n' "$releases" "$tags" | grep -Fxq -- "$TAG"; then
+            echo "::error::A release or a tag $TAG exists already. Published data does not change."
+            exit 1
+          fi
+      - name: Download the source
+        run: node src/download.mjs source
+      - name: Build
+        run: node src/world.mjs source "build/$TAG"
+      - name: Check the result
+        run: node src/check.mjs "build/$TAG"
+      # Fixed order, times and owners: the same data gives the same archive.
+      - name: Pack
+        run: |
+          cp LICENSE-DATA.md build/
+          tar --sort=name --mtime=@0 --owner=0 --group=0 --numeric-owner --mode=u=rwX,go=rX \
+            -C build -cf - LICENSE-DATA.md "$TAG" | gzip -n > "terrain-grid-$TAG.tar.gz"
+          sha256sum "terrain-grid-$TAG.tar.gz" | tee "terrain-grid-$TAG.tar.gz.sha256"
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" "terrain-grid-$TAG.tar.gz" "terrain-grid-$TAG.tar.gz.sha256" \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "Terrain grid $TAG" --notes-file LICENSE-DATA.md

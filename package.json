@@ -1,0 +1,17 @@
+{
+  "name": "terrain-grid",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Builds the terrain height grid of CloudbasePredictor from Copernicus GLO-90",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "download": "node src/download.mjs source",
+    "build": "node src/world.mjs source build/v1",
+    "check": "node src/check.mjs build/v1",
+    "test": "node --test"
+  }
+}

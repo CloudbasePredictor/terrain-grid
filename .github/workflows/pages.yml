@@ -1,0 +1,71 @@
+name: Deploy to GitHub Pages
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of the release to publish, for example v1
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Deploy
+    if: github.ref == 'refs/heads/master'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: Check out
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          package-manager-cache: false
+      - name: Download the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir release \
+            --pattern "terrain-grid-$TAG.tar.gz" --pattern "terrain-grid-$TAG.tar.gz.sha256"
+      - name: Verify the checksum
+        working-directory: release
+        run: sha256sum --check --strict "terrain-grid-$TAG.tar.gz.sha256"
+      - name: Unpack
+        run: |
+          mkdir build
+          tar -xzf "release/terrain-grid-$TAG.tar.gz" -C build
+      - name: Check the data
+        run: node src/check.mjs "build/$TAG"
+      - name: Add the start page and the licences
+        run: cp site/index.html LICENSE LICENSE-DATA.md build/
+      - name: Configure Pages
+        uses: actions/configure-pages@v6
+      - name: Upload the site
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: build
+      - name: Deploy
+        id: deploy
+        uses: actions/deploy-pages@v5
