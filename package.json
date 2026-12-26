@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "private": true,
   "description": "Builds the terrain height grid of CloudbasePredictor from Copernicus GLO-90",
-  "license": "GPL-3.0-or-later",
+  "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=20"
