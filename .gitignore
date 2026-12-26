@@ -1,0 +1,3 @@
+# Downloaded source and built data: never in git
+/source/
+/build/

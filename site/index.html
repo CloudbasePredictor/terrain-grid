@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Terrain grid of Cloudbase Predictor</title>
+<meta name="description" content="Terrain heights of the world on a grid of about 500 m, made from Copernicus GLO-90.">
+<link rel="icon" href="data:,">
+<style>
+:root { color-scheme: light dark; --text: #1d2529; --back: #fbfcfc; --quiet: #55636b; --line: #ccd5d9; --link: #0b5c8a; }
+@media (prefers-color-scheme: dark) {
+  :root { --text: #e3e9ec; --back: #13191c; --quiet: #a3b1b8; --line: #38444a; --link: #7cc4ee; }
+}
+body { margin: 0 auto; max-width: 42rem; padding: 2rem 1.25rem 3rem; font: 1rem/1.6 system-ui, sans-serif; color: var(--text); background: var(--back); }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 0 0 1rem; }
+h2 { font-size: 1.15rem; margin: 2rem 0 .5rem; }
+a { color: var(--link); }
+code { font-size: .92em; overflow-wrap: anywhere; }
+blockquote { margin: 1rem 0; padding-left: 1rem; border-left: 3px solid var(--line); color: var(--quiet); }
+</style>
+</head>
+<body>
+<main>
+<h1>Terrain grid of Cloudbase Predictor</h1>
+<p>Terrain heights of the world on a grid of about 500 m, in steps of 10 m. The app
+<a href="https://github.com/CloudbasePredictor/CloudbasePredictor">Cloudbase Predictor</a> reads them to see
+whether a place lies in a valley or on a crest, and corrects its thermal forecast for it.</p>
+
+<h2>Files</h2>
+<p>One JSON file holds a cell of one degree and 10 km around it. Its address names the south and the west edge of
+the cell: <a href="v1/46/11.json"><code>v1/46/11.json</code></a> is the cell from 46° N, 11° E.
+<a href="v1/index.json"><code>v1/index.json</code></a> tells which cells have a file; flat land and sea have none.
+The files under <code>v1</code> do not change.</p>
+<p>The <a href="https://github.com/CloudbasePredictor/terrain-grid#readme">README</a> describes the format, the
+accuracy and how the grid is built.</p>
+
+<h2>Source and licence</h2>
+<p>The heights are made from Copernicus DEM GLO-90 and are available under
+<a href="https://dataspace.copernicus.eu/sites/default/files/media/files/2025-06/copernicus_contributing_mission_data_access_v2_cop_dem_licenses.pdf">its
+licence</a> (pages 19 to 21). <a href="https://github.com/CloudbasePredictor/terrain-grid/blob/master/LICENSE-DATA.md">LICENSE-DATA.md</a>
+says what to do when you pass them on.</p>
+<blockquote>produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved</blockquote>
+<blockquote>The organisations in charge of the Copernicus programme by law or by delegation do not incur any liability for any use of the Copernicus WorldDEM™-90</blockquote>
+</main>
+</body>
+</html>
