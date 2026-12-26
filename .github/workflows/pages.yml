@@ -58,8 +58,9 @@ jobs:
           tar -xzf "release/terrain-grid-$TAG.tar.gz" -C build
       - name: Check the data
         run: node src/check.mjs "build/$TAG"
-      - name: Add the start page and the licences
-        run: cp site/index.html LICENSE LICENSE-DATA.md build/
+      # The site holds data only. The licence of the scripts beside it would seem to cover the data.
+      - name: Add the start page and the licence of the data
+        run: cp site/index.html LICENSE-DATA.md build/
       - name: Configure Pages
         uses: actions/configure-pages@v6
       - name: Upload the site

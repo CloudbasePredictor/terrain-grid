@@ -100,7 +100,7 @@ Both workflows are started by hand on `master`, with the tag `v1`:
 1. **Build and release** (`build.yml`) downloads, builds and checks the grid, and creates the release `v1` with one
    archive and its SHA-256. It refuses when the release or the tag exists: published data does not change.
 2. **Deploy to GitHub Pages** (`pages.yml`) verifies and checks the archive of the release, adds the start page and the
-   licences, and deploys them. The Pages source of the repository has to be "GitHub Actions".
+   licence of the data, and deploys them. The Pages source of the repository has to be "GitHub Actions".
 
 A later format gets its own folder and tag, `v2`. Each deployment replaces the whole site, so `pages.yml` then has to
 unpack the archives of both releases side by side into `build/`, and to check each with the scripts of its own tag. Both
@@ -108,9 +108,9 @@ versions together must stay below the 1 GB that GitHub Pages allows.
 
 ## Licence
 
-- Scripts: [GNU General Public License v3.0 or later](LICENSE).
-- Data: the terms of the Copernicus licence, see [LICENSE-DATA.md](LICENSE-DATA.md). Show these two sentences
-  when you use the data:
+- Scripts, and the code in this README: [MIT](LICENSE).
+- Data: the terms of the Copernicus licence, see [LICENSE-DATA.md](LICENSE-DATA.md). This project adds no conditions
+  of its own. Show these two sentences when you use the data:
 
 > produced using Copernicus WorldDEM™-90 © DLR e.V. 2010-2014 and © Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved
 
